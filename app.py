@@ -67,7 +67,7 @@ with st.form("image_request"):
             height=100,
         )
     with right:
-        resolution = st.selectbox("Resolution", ["1024", "1536", "2048"], index=1)
+        resolution = st.selectbox("Resolution", [1024, 1536, 2048], index=1)
         aspect_ratio = st.selectbox(
             "Aspect ratio", ["9:16", "3:4", "2:3", "1:1", "4:3", "3:2", "16:9", "Auto"], index=0
         )
@@ -99,7 +99,7 @@ if submitted:
                     true_cfg_scale=1.0,
                     num_inference_steps=int(steps),
                     seed=int(seed),
-                    resolution=str(resolution),
+                    resolution=int(resolution),
                     aspect_ratio=aspect_ratio,
                     api_name="/generate",
                 )
