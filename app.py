@@ -84,7 +84,7 @@ if submitted:
         try:
             token = st.secrets.get("HF_TOKEN", os.getenv("HF_TOKEN", ""))
             with st.spinner("Connecting to Qwen and generating your image…"):
-                client = Client(SPACE_ID, hf_token=token) if token else Client(SPACE_ID)
+                client = Client(SPACE_ID, token=token) if token else Client(SPACE_ID)
                 image_inputs = []
                 for index, uploaded in enumerate(reference_files or []):
                     suffix = Path(uploaded.name).suffix or ".png"
