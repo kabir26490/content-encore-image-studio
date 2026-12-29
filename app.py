@@ -1,4 +1,5 @@
 import os
+import hmac
 from pathlib import Path
 
 import streamlit as st
@@ -8,11 +9,40 @@ SPACE_ID = "hugging-apps/qwen-image-2-1"
 
 st.set_page_config(page_title="Content Encore | Image Studio", page_icon="☕", layout="wide")
 
-st.title("content encore — image studio")
-st.caption("Creative direction for cafés · Cloud image generation powered by Qwen Image 2.1")
+# Fail closed: the app will not expose generation controls until APP_PASSWORD is configured.
+try:
+    APP_PASSWORD = st.secrets.get("APP_PASSWORD", "")
+except Exception:
+    APP_PASSWORD = ""
+
+if not APP_PASSWORD:
+    st.error("Private access is not configured. Ask the app owner to add APP_PASSWORD in Streamlit Secrets.")
+    st.stop()
+
+if not st.session_state.get("authenticated", False):
+    st.title("content encore — private image studio")
+    st.caption("Restricted access")
+    entered_password = st.text_input("Studio password", type="password")
+    if st.button("Unlock studio", type="primary"):
+        if hmac.compare_digest(entered_password, APP_PASSWORD):
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Incorrect password.")
+    st.stop()
+
+header_col, logout_col = st.columns([5, 1])
+with header_col:
+    st.title("content encore — image studio")
+    st.caption("Creative direction for cafés · Cloud image generation powered by Qwen Image 2.1")
+with logout_col:
+    if st.button("Lock studio"):
+        st.session_state["authenticated"] = False
+        st.rerun()
+
 st.info(
-    "This interface runs in Streamlit Cloud. Image generation is handled by the Qwen "
-    "Hugging Face Space, not by your computer. Keep your Hugging Face token in Streamlit Secrets."
+    "Private studio. Image generation is handled by the Qwen Hugging Face Space, "
+    "not by your computer. Keep your Hugging Face token in Streamlit Secrets."
 )
 
 with st.form("image_request"):
